@@ -1,0 +1,46 @@
+# Data provenance, scientific references and transformations
+
+## Bundled inputs
+
+| Artifact | Origin and transformation | Terms |
+|---|---|---|
+| `src/flylab-integrated/cells.gz` | FlyWire Codex FAFB v783 coordinates, classification and consolidated cell types joined with Eon 2025 Completeness 783 neuron IDs in the original index order. Root IDs remain strings. GRN and MN9 labels enriched from Shiu/Spiller example notebook. Representative coordinates scaled and rounded. | FlyWire CC BY-NC 4.0; attribute FlyWire Consortium and the cited researchers. |
+| `src/flylab-integrated/edges.gz` | Eon 2025 Connectivity 783 parquet ordered by presynaptic and postsynaptic indices; converted to sparse CSR with signed per-pair weights. | FlyWire-derived CC BY-NC 4.0 data. Eon credited for transformation. |
+| `src/flylab-neural/panel.json`, `ref-*.json`, `src/flylab-flight/ref-LC4.json` | Input/output index selection from Eon/Shiu notebook plus annotation-based grouping; reference spike trains generated using the upstream Brian2 model with 200 Hz input, 120 ms simulation and seed 2026. | Model-derived data, distributed for non-commercial research/education, underlying FlyWire conditions preserved. Shiu/Spiller MIT software notice included. |
+| `src/flylab-flight/flight.json`, `wing_pattern_fmech.npy` | LC4/GF indices from the notebook; a 500 × 3 wing-angle array from TuragaLab FlySuite, converted from little-endian float32 into JSON without changing values. | Index data as above; wing data and its conversion under MPL-2.0 (original NPY and JSON included). |
+| `src/flylab-flight/altitude.json` | Summary derived from the publicly archived Erickson et al. CaltechDATA dataset. 20 flies, 280 accepted epochs per condition, per-fly baseline to response difference followed by across-fly means. The eight LPT-to-DNa10 input rows come from the provided connectomics table. | CC0 source data; scholarly attribution retained. |
+| `assets-source/neuromechfly/pack.json`, `engine.fragment.js` | The existing offline body/physics package adapted from FlyGym 2.1.1, MuJoCo 3.9.0 and Three.js r169. Embedded body geometry, XML, WASM, JS libraries and loader. Alterations include offline packaging, flat arena, custom rendering and teaching interaction. | Apache-2.0 FlyGym/MuJoCo, MIT Three.js; preserve notices. See [third-party notices](../licenses/BodyEngine-NOTICES.txt). |
+| `docs/brand` and screenshots | ATGC brand assets and captures of DroLab. | ATGC brand rights retained; third-party content in screenshots remains attributed. |
+
+Exact byte digests of the bundled scientific and body model inputs are recorded in [SHA256SUMS.json](../provenance/SHA256SUMS.json). Upstream commit IDs of the originally retrieved snapshots were not recorded locally. The embedded file hashes identify this release's exact input bytes; upstream URLs may change. This repository excludes raw neuroimaging, raw Caltech experiments, training frameworks, old backups and locally cached dependencies.
+
+### Connectome schema
+
+`cells.gz` decompresses to a JSON array of rows `[root_id, cell_type, side, x, y, z]`. The original index is the row index. `edges.gz` decompresses to little-endian 32-bit integers, 138,640 CSR offsets followed by 15,091,983 entries. The lower 18 bits represent the postsynaptic index, the signed upper 14 bits represent the signed synapse count. The absolute weight sum is 54,492,922 (positive 32,494,717; negative magnitude 21,998,205). The representation retains Eon's sign convention, not direct measurements of membrane conductance. The original local conversion procedure is captured in `provenance/pack.py`, with inputs documented below.
+
+### Reproducing raw-to-packed transforms
+
+Normal builds use the exact packed inputs here. Advanced data provenance: [Eon data directory](https://github.com/eonsystemspbc/fly-brain/tree/main/data) contains `2025_Connectivity_783.parquet` and `2025_Completeness_783.csv`; the [FlyWire 783 Codex data directory](https://storage.googleapis.com/flywire-data/codex/data/fafb/783/) provides `consolidated_cell_types.csv.gz`, `coordinates.csv.gz` and `classification.csv.gz`. The corresponding original `example.ipynb` is in [the MIT-licensed Shiu/Spiller directory](https://github.com/eonsystemspbc/fly-brain/tree/main/code/paper-phil-drosophila). Obtain them under their original terms; the provenance script uses local filenames `up-2025_Completeness_783.csv`, `consolidated_cell_types.gz`, `coordinates.gz`, `classification.gz` and `up-example.ipynb`. Python dependencies are NumPy and DuckDB. The published gzip hashes describe the shipped bytes; compression metadata can differ even for identical uncompressed content.
+
+For altitude summary reproduction, download `connectomics.zip` (rename as `altitude-connections.zip`) and `2p.zip` (rename as `altitude-2p.zip`) from the CaltechDATA DOI below. Use `provenance/altitude-summary.py` with NumPy. The script verifies original archives' MD5; these large raw archives are not redistributed. The wing cycle can be regenerated from the bundled NPY data and checked against the JSON via `node provenance/verify-data.cjs`.
+
+## Primary scientific sources
+
+- Dorkenwald et al. (2024), *Neuronal wiring diagram of an adult brain*. Nature. [DOI 10.1038/s41586-024-07558-y](https://doi.org/10.1038/s41586-024-07558-y).
+- Schlegel et al. (2024), *Whole-brain annotation and multi-connectome cell typing of Drosophila*. Nature. [DOI 10.1038/s41586-024-07686-5](https://doi.org/10.1038/s41586-024-07686-5).
+- FlyWire Consortium (2024), *FlyWire Whole-brain Connectome Connectivity Data*, v783. [Zenodo 10.5281/zenodo.10676866](https://doi.org/10.5281/zenodo.10676866). [Codex](https://codex.flywire.ai/) · [FlyWire citation and data-use guidance](https://join.flywire.ai/guidelines). The FlyWire data release incorporates synapse detection by Buhmann et al., cleft segmentation by Heinrich et al., neurotransmitter prediction by Eckstein, Bates et al., and proofreading by the FlyWire Consortium; see the Zenodo record for detailed source credit.
+- Shiu et al. (2024), *A Drosophila computational brain model reveals sensorimotor processing*. Nature. [DOI 10.1038/s41586-024-07763-9](https://doi.org/10.1038/s41586-024-07763-9). [Upstream MIT model](https://github.com/philshiu/Drosophila_brain_model).
+- Eon Systems, [fly-brain](https://github.com/eonsystemspbc/fly-brain), [embodied-brain-emulation technical note](https://eon.systems/updates/embodied-brain-emulation). Their model/data distribution and embodied research inspire DroLab. The full Eon simulation is not included.
+- Lobato-Rios et al. (2022), *NeuroMechFly, a neuromechanical model of adult Drosophila melanogaster*. Nature Methods. [DOI 10.1038/s41592-022-01466-7](https://doi.org/10.1038/s41592-022-01466-7).
+- Wang-Chen et al. (2024), *NeuroMechFly v2: simulating embodied sensorimotor control in adult Drosophila*. Nature Methods. [DOI 10.1038/s41592-024-02497-y](https://doi.org/10.1038/s41592-024-02497-y). [FlyGym](https://github.com/NeLy-EPFL/flygym).
+- TuragaLab, [FlySuite](https://github.com/TuragaLab/FlySuite), [wing-angle data](https://github.com/TuragaLab/FlySuite/blob/main/data/wing_pattern_fmech.npy), [flybody](https://github.com/TuragaLab/flybody). [Whole-body physics simulation of fruit fly locomotion](https://doi.org/10.1038/s41586-025-09029-4).
+- *Neural Basis for Looming Size and Velocity Encoding in the Drosophila Giant Fiber Escape Pathway* (2019). [PubMed 30827912](https://pubmed.ncbi.nlm.nih.gov/30827912/).
+- *Synaptic gradients transform object location to action* (2023). Nature. [DOI 10.1038/s41586-022-05562-8](https://doi.org/10.1038/s41586-022-05562-8).
+- Namiki et al. (2022), *A population of descending neurons that regulates the flight motor of Drosophila*. Current Biology. [DOI 10.1016/j.cub.2022.01.008](https://doi.org/10.1016/j.cub.2022.01.008).
+- Ros, Omoto and Dickinson (2024), *Descending control and regulation of spontaneous flight turns in Drosophila*. Current Biology. [DOI 10.1016/j.cub.2023.12.047](https://doi.org/10.1016/j.cub.2023.12.047).
+- *State-dependent decoupling of sensory and motor circuits underlies behavioral flexibility in Drosophila* (2019). [PMC7444277](https://pmc.ncbi.nlm.nih.gov/articles/PMC7444277/).
+- Croke et al. (2026), *Drosophila DNp03 descending neurons serve as a hub within a flight saccade network*. Current Biology. [DOI 10.1016/j.cub.2025.11.035](https://doi.org/10.1016/j.cub.2025.11.035).
+- Erickson, Omoto, Stupski, van Breugel and Dickinson (2026), *A neural circuit mediating altitude control in Drosophila*. Current Biology. [DOI 10.1016/j.cub.2026.10.049](https://doi.org/10.1016/j.cub.2026.10.049). [Data DOI 10.22002/j5ncb-76c22](https://doi.org/10.22002/j5ncb-76c22). The dataset record identifies its license as CC0. DroLab's custom paired analysis measures mean change in dFF +1.67306 and -0.21994 for the two conditions, and takes their absolute magnitude ratio.
+- Software: [MuJoCo](https://github.com/google-deepmind/mujoco), [Three.js](https://github.com/mrdoob/three.js). Their versions and original notices are in the body-engine package.
+
+References are cited for their relevant findings and available model/data inputs; the DroLab behavior rules are the authors' own modeling hypotheses unless stated otherwise.

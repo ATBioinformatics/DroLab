@@ -1,0 +1,19 @@
+:root{
+  --atgc-navy:#0e2436;
+  --atgc-cream:#fff6e8;
+  --atgc-orange:#ff7435;
+  --atgc-edge:#af380e;
+}
+.atgc-card{
+  color:var(--atgc-cream);
+  border:2px solid transparent;
+  border-radius:5px;
+  background:
+    linear-gradient(122deg,#163247,var(--atgc-navy) 53%,#091c2b) padding-box,
+    linear-gradient(150deg,#ffa368,var(--atgc-orange) 40%,#ff8d4a) border-box;
+  box-shadow:inset 0 1px #ffffff12,0 1px #ef5a16,0 3px #cf470e,
+    0 5px var(--atgc-edge),0 8px 8px -3px #42190070,0 24px 36px -12px #45231152;
+}
+.atgc-logo{display:block;width:min(240px,100%);height:auto}
+.atgc-accent{color:var(--atgc-orange)}
+.atgc-orange{background:var(--atgc-orange);color:var(--atgc-navy)}

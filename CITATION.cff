@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use DroLab, cite this release and the original scientific sources listed in docs/SOURCES.md."
+title: "DroLab: Interactive Connectome-Driven Fruit Fly Laboratory"
+type: software
+authors:
+  - name: "Advanced Technology for Generative Cognition (ATGC)"
+version: "0.1.0"
+date-released: "2026-12-30"
+repository-code: "https://github.com/ATBioinformatics/DroLab"
+keywords:
+  - Drosophila melanogaster
+  - connectome
+  - spiking neural network
+  - embodied simulation
+  - science education

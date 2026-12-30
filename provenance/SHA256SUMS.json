@@ -1,0 +1,16 @@
+{
+  "src/flylab-integrated/cells.gz": "a43963a668a3e4f3c210645903a5bc68e6121d02cb11ec097696956fd48ae2fb",
+  "src/flylab-integrated/edges.gz": "296e9df5a72094c1150754730ccccf227019339dde4194a540cf52bc9a0e466c",
+  "src/flylab-neural/panel.json": "2ec10c259ed29c36f946dbcac258ce2c9d7442458e606f7d90dfdf7770b2ecec",
+  "src/flylab-neural/ref-bitter.json": "838ef6035ac3feeaa5b682ed0da80b60cf46c659a0e6678b153ea65cdc863ea3",
+  "src/flylab-neural/ref-DA2.json": "9a9e8f2c44346f3abb2431fb5d25ba5c0f79dc0c60b097286fecef2785d23ea9",
+  "src/flylab-neural/ref-DM1.json": "c996339b10e871bafeea7c7d638e28c6cfc09b3f92ffb40d1cabd510f4ffa464",
+  "src/flylab-neural/ref-JO.json": "149c745beaffa9ec44dda78e966217b2adbe5e47cdc4145fba7f00b9ebe6a217",
+  "src/flylab-neural/ref-sugar.json": "3203353568f1e0308b6a1e749cbedc2b6feb26ed38c63db249a1c5cc08aa78a4",
+  "src/flylab-flight/ref-LC4.json": "d4c79ce83e5943794dbaf1fb5c1730164ed9de8bddb1f9a5ff98e065995ea306",
+  "src/flylab-flight/flight.json": "e928d2c753485f961c7e3d491d56937edf8423503da0bd6ff7ee6f061eac4759",
+  "src/flylab-flight/altitude.json": "5c34d1571ad69e0eebcb5a63deb96f46e40ae092d1168232cb98ef145a53f8dc",
+  "src/flylab-flight/wing_pattern_fmech.npy": "f97b975ef1b5adbe42c208ea9665f3c37fa432914f56f3943f1697cdb090d1ce",
+  "assets-source/neuromechfly/pack.json": "4dda5e02881ca8291c510a233a9da141ca5855415caf73a9cb901c79e7e9a863",
+  "assets-source/neuromechfly/engine.fragment.js": "b4dfde7df18a5c35b013f4724cf1989be8320250cf6512dc112618cb126af9c2"
+}

@@ -1,0 +1,15 @@
+{
+  "name": "drolab-laboratory",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Experimental browser-based connectome-constrained fruit fly laboratory",
+  "scripts": {
+    "build": "node src/drolab-wholebrain/build.cjs",
+    "test": "node provenance/verify-data.cjs && node src/drolab-wholebrain/compare.cjs",
+    "test:browser": "node src/drolab-wholebrain/check.cjs --whole",
+    "test:navigation": "node src/drolab-wholebrain/check.cjs --nav"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

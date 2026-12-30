@@ -1,0 +1,8 @@
+/ATGC DroLab-WholeBrain.html
+/*.zip
+/node_modules/
+/test-results/
+src/drolab-wholebrain/*.png
+__pycache__/
+*.pyc
+*.log

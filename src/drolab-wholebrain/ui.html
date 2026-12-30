@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATGC · DroLab · 果蝇全脑实验室</title>
+<style>__STYLES__</style>
+</head>
+<body>
+<div id="loading"><img class="atgc-logo" src="__LOGO__" alt="ATGC · Advanced Technology for Generative Cognition"><strong>Dro<em>Lab</em></strong><span id="wait">正在加载果蝇与神经连接…</span></div>
+<main>
+<header class="atgc-card">
+  <img class="atgc-logo" src="__LOGO__" alt="ATGC · Advanced Technology for Generative Cognition">
+  <h1>Dro<em>Lab</em></h1><b>果蝇全脑实验室</b>
+  <span class="push" id="status">加载中</span>
+  <button id="pause">暂停</button><button id="reset">重置</button>
+  <button onclick="document.querySelector('dialog').showModal()">模型说明</button>
+</header>
+<div class="stage">
+  <section class="well" id="field">
+    <nav><h2>行为观察</h2><b id="mode"></b><span class="push"></span>
+      <button id="chase" hidden>尾随</button><button id="wide">全景</button>
+      <button id="topview">俯视</button><button id="home">复位</button>
+    </nav>
+    <div id="arena"><canvas id="radar" width="360" height="360"></canvas><div id="approach"></div>
+      <div class="overlay"><b id="behavior"></b><span id="placement"></span></div>
+    </div>
+    <div class="row actions">
+      <button id="autonomy" aria-pressed="false" title="默认启用模拟背景输入，可在神经实验中关闭。手动操作或点击导航可接管。">自主行动 · 关</button>
+      <button id="launch" class="primary">起飞 <kbd>空格</kbd></button>
+      <button id="land" class="primary" hidden>降落 <kbd>空格</kbd></button>
+      <label id="navToggle" hidden><input type="checkbox" id="waypoint">点击导航</label>
+      <button id="loom">逼近刺激</button>
+      <button id="releaseWalk" hidden>交还控制</button>
+      <span class="push" id="controlState"></span>
+    </div>
+  </section>
+  <section class="well" id="brainPane">
+    <nav><h2>同步脑图</h2><button id="peak" class="push" disabled>回看最强反应</button><button id="center">复位</button><button id="big">放大</button></nav>
+    <div id="brainView">
+      <div class="counter"><b id="stat">0</b> / 138,639　近 100 ms 活跃</div>
+      <canvas id="brain"></canvas>
+      <div id="legend"><span>● 输入</span><span>● 网络响应</span><span>● 输出</span><small class="push" id="label"></small></div>
+    </div>
+    <div class="row actions" id="responseSummary">
+      <b>感觉输入</b><span id="currentInputs">等待刺激</span><span class="push" id="touch"></span>
+    </div>
+  </section>
+</div>
+<section class="well" id="workbench">
+  <nav id="panels" aria-label="实验工具">
+    <button data-panel="environment" aria-pressed="true">布置环境</button>
+    <button data-panel="manualPanel" aria-pressed="false">手动操控</button>
+    <button data-panel="neuroscience" aria-pressed="false">神经实验</button>
+  </nav>
+  <section id="environment">
+    <div class="row instructions"><span id="placeTip" role="status">选一种刺激，点地面放一份。直接拖动色点或编号可移位。</span>
+      <button id="cancelPlace" hidden>取消</button>
+      <details id="weather" class="push"><summary>气流与侧风</summary><div class="row">    <label class="push">气流<select id="wind"><option value="0">无纵向风</option><option value="1">沿 +X →</option><option value="-1">沿 −X ←</option></select></label>
+    <label>侧风 <input type="range" id="gust" min="-60" max="60" step="5" value="0"><output id="gustout">0 mm/s</output></label>
+</div></details>
+    </div>
+  <div class="sources">
+    <button data-k="0" style="--color:#ffc457">果香糖水</button><button data-k="1" style="--color:#ff7899">排斥气味</button>
+    <button data-k="2" style="--color:#bba1ff">苦味液滴</button><button data-k="3" style="--color:#65d5ff">光源</button>
+    <button data-k="5" style="--color:#ff952f">口器给糖</button><button data-k="4" style="--color:#82d9ab">触碰触角</button>
+  </div>
+  <div class="row" id="editSource" hidden><label><select id="sourcePicker" aria-label="选择刺激源"></select> 强度<input type="range" id="dose" min="0" value="100" max="100"><output id="pct">100%</output></label>
+    <small>距当前刺激源 <b id="gap">—</b></small><button class="push" id="moveSource">移动所选</button><button id="remove">撤走所选</button><button id="clear">全部撤走</button>
+  </div>
+
+  </section>
+  <section id="manualPanel" hidden>
+    <div class="row speedRow"><b id="motionLabel">爬行控制</b>      <label id="speedGround" class="push">步速<select id="speed"><option value=".06">慢放</option><option value=".12" selected>标准</option><option value=".24">快速</option></select></label>
+      <label id="speedAir" class="push">慢放<select id="speed4"><option value=".125">1 / 8</option><option value=".04">1 / 25</option><option value=".005">1 / 200</option></select></label>
+</div>
+    <div id="walking" class="control">
+      <div class="row"><button data-m="0">整只行走</button><button data-m="1">三脚组</button><button data-m="2">单腿</button>
+        <label class="push"><input type="checkbox" id="auto" checked>空闲时响应刺激</label></div>
+      <div class="pad" id="keys"></div><div class="pad" id="pairs" hidden></div><div class="pad" id="legs" hidden></div>
+      <div class="sub"><b id="motorTitle"></b>　<span id="motorHelp"></span></div>
+    </div>
+    <div id="airborne" class="control" hidden>
+      <div class="row"><button id="hold">悬停 X</button><button id="single">单步约 30°</button>
+        </div>
+      <div class="pad" id="pilot">
+        <button data-key="q">左转 Q</button><button data-key="w">前进 W</button><button data-key="e">右转 E</button>
+        <button data-key="a">左移 A</button><button data-key="s">后退 S</button><button data-key="d">右移 D</button>
+        <button data-key="up">升 ↑</button><button data-key="down">降 ↓</button>
+      </div>
+      <div class="sub">按住移动，松开悬停。尾随视角下，W 朝画面前方飞。</div>
+    </div>
+
+  </section>
+  <section id="neuroscience" hidden>
+    <div class="row actions"><button id="focusMove">定位运动通路</button><button hidden id="focusGF">定位 GF</button>
+      <label class="push"><input id="cut" type="checkbox">阻断突触传递</label>
+      <label><input id="once" type="checkbox">投放后 120 ms 暂停</label>
+    </div>
+    <div id="exploreReadout" hidden><div class="row"><b>全脑输出</b> <small>本轮累计放电 · 左 / 右</small>
+      <label class="push">模拟背景输入<select id="background"><option value="10">10 Hz · 假设</option><option value="0">关闭 · 0 Hz</option></select></label></div>
+      <div id="exploreCounts"></div><div id="received"></div>
+      <small>背景输入作用于 127 个上游细胞。切换时重置神经活动和计数，保留场地。</small></div>
+    <div id="sensing" class="control">
+      <div class="row"><b>感觉输入</b><small>相对强度</small></div>
+      <div id="sensors"></div>
+      <div id="read" class="sub"></div>
+    </div>
+
+  </section>
+</section>
+<div id="movementDetails" hidden><div class="metrics">
+  <section class="well"><div class="row"><h2>飞行参数</h2><b class="push" id="flightstate"></b></div>
+    <div id="gauges"><span>高度 · mm<b id="alt">0</b></span><span>速度 · mm/s<b id="vel">0</b></span><span>翼频 · Hz<b id="hz4">0</b></span></div>
+    <canvas id="profile" width="560" height="100"></canvas>
+    <label>目标高度<input type="range" id="altitude" min="1" max="9" step=".01" value="4"><output id="altout">4 mm</output></label>
+    <div class="row"><label><input type="checkbox" id="avoid" checked>自动避障</label><label><input type="checkbox" id="power" checked>拍翼供力</label></div>
+  </section>
+  <section class="well"><h2>六足摆动</h2><div class="row">位移 <b id="travel">0 mm</b>　转角 <b id="yaw">0°</b></div>
+    <div id="legsMonitor"></div><small>按果蝇自身方向划分，绿色表示摆动腿。</small>
+  </section>
+  <section class="well"><div class="row"><h2>距离变化</h2><small class="push" id="scale"></small></div>
+    <canvas id="curve" width="560" height="164"></canvas><div id="note" class="sub"></div>
+  </section>
+</div>
+</div>
+<div id="neuralDetails" hidden><section id="decoder" class="well">
+  <div class="row"><h2>地面运动输出</h2><small>累计脉冲 · 绿色表示近 40 ms 有放电 · 点击定位</small></div>
+  <div id="ports"></div>
+  <div class="row"><h2>飞行反馈</h2><small>（基于部分公开实验数据的飞行神经回路）　近 50 ms 放电次数</small></div>
+  <div id="flightSignals"><button data-population="DNg02"><b>DNg02</b> 拍翼与转向<output></output></button>
+    <button data-population="DNa10"><b>DNa10</b> 高度调节<output></output></button>
+    <button data-population="DNp03"><b>DNp03</b> 避障急转<output></output></button></div>
+</section>
+<section class="well" id="escape">
+  <div><div class="row"><h2>逃逸通路</h2><button id="openGF">放大回看</button></div><p id="evidence"></p></div>
+  <div id="nerve">LC4 <b id="lc">0</b> → 左 GF <b id="gfL">0</b> · 右 GF <b id="gfR">0</b></div>
+  <canvas id="rasters" width="620" height="128"></canvas>
+</section>
+<div class="analysis">
+  <section class="well"><div class="row"><h2>神经元查询</h2><input type="search" class="push" id="find" placeholder="搜索类型或编号" aria-label="搜索神经元"></div>
+    <div id="info"></div><div id="list"></div><div class="sub" id="total"></div>
+  </section>
+  <section class="well"><h2>原程序对照</h2>
+    <div class="row"><select id="ref" aria-label="固定输入对照"><option value="">实时场地</option><option value="sugar">甜味 GRN</option><option value="bitter">苦味 GRN</option><option value="JO">触角 JO</option><option value="DM1">气味 DM1</option><option value="DA2">气味 DA2</option></select><button id="replay">运行对照</button></div>
+    <p id="result"></p><small>固定输入实验会重置场地。选择「实时场地」可恢复自由操作。</small>
+    <h3>近 240 ms 模拟放电</h3><canvas width="960" height="108" id="raster"></canvas>
+    <h3>活跃神经元数量</h3><canvas id="signal"></canvas>
+  </section>
+</div>
+</div>
+</main>
